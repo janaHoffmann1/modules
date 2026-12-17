@@ -112,12 +112,14 @@ run_results <- function(...) {
 #' and the `dds` object. Use the `...` to supply the branch-specific argument
 #' (`coef = …` or `contrast = …`).
 #'
+#' @param res `DESeqResults` object from `run_results()`. Without it, lfcShrink() recomputes the
+#'   p-values with default settings and ignores e.g. lfcThreshold and alpha.
 #' @param ... Additional arguments passed to `lfcShrink()`, e.g. `coef = opt\$contrast_string`
 #'   or `contrast = c(variable, target, reference)`.
 #' @param shrink_type Type of shrinkage estimator ('ashr' or 'apeglm').
 #' @param contrast_name Optional label of the contrast for error messages.
 #' @return A `DESeqResults` object with shrunken log2 fold changes.
-run_shrink <- function(..., shrink_type, contrast_name = NULL) {
+run_shrink <- function(res, ..., shrink_type, contrast_name = NULL) {
   dots <- list(...)
   if (shrink_type == "apeglm" && "contrast" %in% names(dots)) {
     if (is.null(contrast_name)) {
@@ -132,9 +134,62 @@ run_shrink <- function(..., shrink_type, contrast_name = NULL) {
   }
   lfcShrink(
     dds,
+    res  = res,
     type = shrink_type,
     ...
   )
+}
+
+#' Write a diagnostic plot in PNG and PDF format
+#'
+#' @param name Plot name, used in the file names `<prefix>.deseq2.diagnostics.<name>.png/pdf`.
+#' @param plot_fun Function that draws the plot.
+#' @param width,height PNG size in pixels. The PDF uses the same aspect ratio at 100 pixels per inch.
+save_plot <- function(name, plot_fun, width = 600, height = 600) {
+  prefix <- paste(opt\$output_prefix, 'deseq2.diagnostics', name, sep = '.')
+  png(file = paste(prefix, 'png', sep = '.'), width = width, height = height)
+  plot_fun()
+  dev.off()
+  pdf(file = paste(prefix, 'pdf', sep = '.'), width = width / 100, height = height / 100)
+  plot_fun()
+  dev.off()
+}
+
+#' Plot the row standard deviation against the rank of the row mean
+#'
+#' ggplot2 version of vsn::meanSdPlot(), which is not part of the container. Square
+#' bins replace vsn's hexagons, because the hexbin package is not available either.
+#'
+#' @param mat Numeric matrix with features in rows.
+#' @param ylab Label of the y axis.
+#' @return A ggplot object.
+mean_sd_plot <- function(mat, ylab) {
+  plot_data <- data.frame(
+    mean_rank = rank(rowMeans(mat), ties.method = 'first'),
+    row_sd    = apply(mat, 1, sd)
+  )
+  plot_data <- plot_data[order(plot_data[['mean_rank']]), ]
+  # The window covers about 5% of the features; runmed() needs an odd size
+  k <- 2 * floor(nrow(plot_data) / 40) + 1
+  plot_data[['running_median']] <- runmed(plot_data[['row_sd']], k = k, endrule = 'constant')
+
+  ggplot2::ggplot(plot_data, ggplot2::aes(x = mean_rank, y = row_sd)) +
+    # Log colour scale without scale_fill_gradient(trans/transform), whose argument
+    # name changed in ggplot2 3.5; legend labels are converted back to counts
+    ggplot2::geom_bin2d(ggplot2::aes(fill = log10(ggplot2::after_stat(count))), bins = 50) +
+    ggplot2::scale_fill_gradient(name = 'count', labels = function(x) signif(10^x, 2)) +
+    ggplot2::geom_line(ggplot2::aes(y = running_median), colour = 'red') +
+    ggplot2::labs(x = 'rank(mean)', y = ylab)
+}
+
+#' Save the mean-SD plot of the features that have counts
+#'
+#' @param mat Numeric matrix with the same rows as `dds`.
+#' @param name Name of the transformation, used in the file name.
+#' @param ylab Label of the y axis.
+save_mean_sd_plot <- function(mat, name, ylab) {
+  mean_sd <- mean_sd_plot(mat[rowSums(counts(dds)) > 0, , drop = FALSE], ylab)
+  save_plot(paste0('mean_sd_', name), function() print(mean_sd))
 }
 
 ################################################
@@ -184,6 +239,7 @@ opt <- list(
   cores = 1,
   vs_blind = TRUE,
   vst_nsub = 1000,
+  diagnostic_plots = TRUE,
   norm_only = FALSE,       # Only normalise: skip the model fit and all differential outputs
   write_matrices = TRUE,   # Write the normalised and variance-stabilised matrices
   round_digits = NULL,
@@ -480,7 +536,7 @@ if (opt\$norm_only) {
       # Direct coefficient name
       comp.results <- run_results(name = opt\$contrast_string)
       if (opt\$shrink_lfc) {
-        comp.results <- run_shrink(coef = opt\$contrast_string, shrink_type = opt\$shrink_lfc_type)
+        comp.results <- run_shrink(res = comp.results, coef = opt\$contrast_string, shrink_type = opt\$shrink_lfc_type)
       }
     } else {
       # Parse as limma-style contrast expression
@@ -494,6 +550,7 @@ if (opt\$norm_only) {
       comp.results <- run_results(contrast = numeric_contrast)
       if (opt\$shrink_lfc) {
         comp.results <- run_shrink(
+          res           = comp.results,
           contrast      = numeric_contrast,
           shrink_type   = opt\$shrink_lfc_type,
           contrast_name = opt\$contrast_string
@@ -507,7 +564,7 @@ if (opt\$norm_only) {
 
     comp.results <- run_results(contrast = contrast_var_tg_ref)
     if (opt\$shrink_lfc) {
-      comp.results <- run_shrink(contrast = contrast_var_tg_ref, shrink_type = opt\$shrink_lfc_type)
+      comp.results <- run_shrink(res = comp.results, contrast = contrast_var_tg_ref, shrink_type = opt\$shrink_lfc_type)
     }
   }
 }
@@ -534,6 +591,9 @@ if (! is_valid_string(opt\$contrast_string)) {
 if (! opt\$norm_only) {
 
   cat("Saving results for ", opt\$contrast_string, " ...\n", sep = "")
+
+  # Keep the DESeqResults object for diagnostic plots
+  results_for_plots <- comp.results
 
   # Differential expression table- note very limited rounding for consistency of
   # results
@@ -575,6 +635,75 @@ if (! opt\$norm_only) {
   plotDispEsts(dds)
   dev.off()
 
+  # Diagnostic plots
+
+  if (opt\$diagnostic_plots) {
+    cooks <- assays(dds)[["cooks"]]
+    if (any(cooks > 0, na.rm = TRUE)) {
+      log_cooks <- log10(cooks)
+      log_cooks[!is.finite(log_cooks)] <- NA
+      # The bottom margin fits the longest rotated sample name, and the height grows with it
+      # to keep the plot area. The width limit keeps the PDF within 200 inches
+      cooks_margin <- 0.5 * max(nchar(colnames(log_cooks))) + 2
+      save_plot('cooks_distances', function() {
+        par(mar = c(cooks_margin, 4, 3, 1))
+        boxplot(log_cooks, range = 0, las = 2, ylab = "log10(Cook's distance)", main = "Cook's distances per sample")
+      }, width = min(max(600, 100 + 25 * ncol(log_cooks)), 20000), height = 450 + 20 * cooks_margin)
+    }
+
+    # Shrinks long contrast names, so the title is not cut off
+    title_size <- min(1.2, 1.2 * 45 / nchar(opt\$contrast_string))
+
+    # The y axis covers all genes; plotMA() would otherwise draw the largest fold changes at
+    # the edge. At least +-1 keeps noise from looking like effects
+    max_lfc <- max(abs(results_for_plots\$log2FoldChange), 1, na.rm = TRUE)
+    save_plot('ma_plot', function() {
+      par(mar = c(5, 4, 5, 1), cex.main = title_size)
+      DESeq2::plotMA(results_for_plots, alpha = opt\$alpha, main = '', ylim = c(-max_lfc, max_lfc), colSig = 'blue', colNonSig = 'gray60')
+      title(main = opt\$contrast_string, line = 3)
+      legend(
+        'bottom', inset = c(0, 1), xpd = TRUE, horiz = TRUE, bty = 'n',
+        legend = c(paste('adjusted p-value <', opt\$alpha), paste('adjusted p-value >=', opt\$alpha)),
+        col = c('blue', 'gray60'), pch = 16
+      )
+    })
+
+    filter_threshold <- metadata(results_for_plots)\$filterThreshold
+    save_plot('pvalue_histogram', function() {
+      par(cex.main = title_size)
+      pvalue_breaks <- 0:50 / 50
+      if (is.null(filter_threshold)) {
+        hist(results_for_plots\$pvalue, breaks = pvalue_breaks, col = 'powderblue', xlab = 'p-value', ylab = 'Number of genes', main = opt\$contrast_string)
+      } else {
+        passed <- results_for_plots\$baseMean >= filter_threshold
+        pvalue_counts <- rbind(
+          hist(results_for_plots\$pvalue[!passed], breaks = pvalue_breaks, plot = FALSE)\$counts,
+          hist(results_for_plots\$pvalue[passed], breaks = pvalue_breaks, plot = FALSE)\$counts
+        )
+        # Headroom above the highest bar keeps the legend clear of the bars
+        barplot(
+          pvalue_counts, space = 0, col = c('khaki', 'powderblue'),
+          ylim = c(0, max(colSums(pvalue_counts)) * 1.25),
+          xlab = 'p-value', ylab = 'Number of genes', main = opt\$contrast_string
+        )
+        axis(1, at = c(0, 25, 50), labels = c(0, 0.5, 1))
+        legend('topright', fill = c('powderblue', 'khaki'), legend = c('passed independent filter', 'removed by independent filter'), bty = 'n')
+      }
+    })
+
+    filter_info <- metadata(results_for_plots)
+    if (!is.null(filter_info\$filterNumRej)) {
+      save_plot('rejections', function() {
+        par(mar = c(5, 4, 5, 1), cex.main = title_size)
+        plot(filter_info\$filterNumRej, type = 'b', xlab = 'Quantile of mean normalised counts used as filter', ylab = 'Number of rejections')
+        title(main = opt\$contrast_string, line = 3)
+        lines(filter_info\$lo.fit, col = 'red')
+        abline(v = filter_info\$filterTheta, lty = 2)
+        legend('bottom', inset = c(0, 1), xpd = TRUE, horiz = TRUE, bty = 'n', legend = c('smoothed', 'chosen threshold'), col = c('red', 'black'), lty = c(1, 2))
+      })
+    }
+  }
+
   # R object for other processes to use
 
   saveRDS(dds, file = paste(opt\$output_prefix, 'dds.rld.rds', sep = '.'))
@@ -602,6 +731,10 @@ if (opt\$write_matrices) {
   # Write specified matrices
 
   normalised_matrix <- counts(dds, normalized = TRUE)
+  if (opt\$diagnostic_plots) {
+    # Baseline to judge the effect of the variance-stabilising transformations
+    save_mean_sd_plot(log2(normalised_matrix + 1), 'log2', 'SD of log2(normalised counts + 1)')
+  }
   if (! is.null(opt\$round_digits)){
     normalised_matrix <- apply(normalised_matrix, 2, function(x) round(x, opt\$round_digits))
   }
@@ -625,11 +758,15 @@ if (opt\$write_matrices) {
 
   # Note very limited rounding for consistency of results
 
-  for (vs_method_name in strsplit(opt\$vs_method, ',')){
+  for (vs_method_name in strsplit(opt\$vs_method, ',')[[1]]){
     if (vs_method_name == 'vst'){
       vs_mat <- assay(vst(dds, blind = opt\$vs_blind, nsub = opt\$vst_nsub))
     }else if (vs_method_name == 'rlog'){
       vs_mat <- assay(rlog(dds, blind = opt\$vs_blind, fitType = opt\$fit_type))
+    }
+
+    if (opt\$diagnostic_plots) {
+      save_mean_sd_plot(vs_mat, vs_method_name, paste('SD of', vs_method_name, 'transformed count data'))
     }
 
     if (! is.null(opt\$round_digits)){

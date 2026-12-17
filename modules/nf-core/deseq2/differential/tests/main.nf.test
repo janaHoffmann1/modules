@@ -54,6 +54,8 @@ nextflow_process {
                         process.out.versions,
                         file(process.out.dispersion_plot_png[0][1]).name,
                         file(process.out.dispersion_plot_pdf[0][1]).name,
+                        process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                        process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                         file(process.out.rdata[0][1]).name
                     ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -106,6 +108,8 @@ nextflow_process {
                         process.out.versions,
                         file(process.out.dispersion_plot_png[0][1]).name,
                         file(process.out.dispersion_plot_pdf[0][1]).name,
+                        process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                        process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                         file(process.out.rdata[0][1]).name
                     ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -158,6 +162,8 @@ nextflow_process {
                         process.out.versions,
                         file(process.out.dispersion_plot_png[0][1]).name,
                         file(process.out.dispersion_plot_pdf[0][1]).name,
+                        process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                        process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                         file(process.out.rdata[0][1]).name
                     ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -210,6 +216,8 @@ nextflow_process {
                         process.out.versions,
                         file(process.out.dispersion_plot_png[0][1]).name,
                         file(process.out.dispersion_plot_pdf[0][1]).name,
+                        process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                        process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                         file(process.out.rdata[0][1]).name
                     ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -385,6 +393,8 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -442,6 +452,8 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -495,6 +507,8 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -550,6 +564,8 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -605,6 +621,8 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -663,6 +681,8 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -715,9 +735,100 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
+            )
+        }
+    }
+
+    test("mouse - contrasts - matrix - shrunken - lfc threshold") {
+
+        config './nextflow.config'
+
+        when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog --lfc_threshold 1 --alpha 0.05'
+            }
+            process {
+                """
+                expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
+
+                ch_contrasts = Channel.fromPath(file(expression_test_data_dir + 'SRP254919.contrasts.csv', checkIfExists: true))
+                    .splitCsv ( header:true, sep:',' )
+                    .map{
+                        tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison)
+                    }
+                ch_matrix = [
+                    [id: 'test'],
+                    file(expression_test_data_dir + 'SRP254919.samplesheet.csv', checkIfExists: true),
+                    file(expression_test_data_dir + 'SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                ]
+                ch_spikes = [[],[]]
+                ch_lengths = [[],[]]
+
+                input[0] = ch_contrasts
+                input[1] = ch_matrix
+                input[2] = ch_spikes
+                input[3] = ch_lengths
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    process.out.results,
+                    process.out.model,
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+
+    test("mouse - contrasts - matrix - rlog and vst") {
+
+        config './nextflow.config'
+
+        when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog,vst --vst_nsub 500'
+            }
+            process {
+                """
+                expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
+
+                ch_contrasts = Channel.fromPath(file(expression_test_data_dir + 'SRP254919.contrasts.csv', checkIfExists: true))
+                    .splitCsv ( header:true, sep:',' )
+                    .map{
+                        tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison)
+                    }
+                ch_matrix = [
+                    [id: 'test'],
+                    file(expression_test_data_dir + 'SRP254919.samplesheet.csv', checkIfExists: true),
+                    file(expression_test_data_dir + 'SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                ]
+                ch_spikes = [[],[]]
+                ch_lengths = [[],[]]
+
+                input[0] = ch_contrasts
+                input[1] = ch_matrix
+                input[2] = ch_spikes
+                input[3] = ch_lengths
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    process.out.rlog_counts,
+                    process.out.vst_counts,
+                    process.out.versions,
+                    process.out.diagnostic_plots_png.collectMany { it[1] }.collect { file(it).name }.sort()
+                ).match() }
             )
         }
     }
@@ -767,6 +878,8 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -819,6 +932,8 @@ nextflow_process {
                     process.out.versions,
                     file(process.out.dispersion_plot_png[0][1]).name,
                     file(process.out.dispersion_plot_pdf[0][1]).name,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort(),
                     file(process.out.rdata[0][1]).name
                 ).match() },
                 { assert path(process.out.session_info[0][1]).text.contains("DESeq2_1.34.0") }
@@ -869,7 +984,8 @@ nextflow_process {
                     process.out.normalised_counts,
                     process.out.rlog_counts,
                     process.out.model,
-                    process.out.versions
+                    process.out.versions,
+                    process.out.diagnostic_plots_png.collectMany { it[1] }.collect { file(it).name }.sort()
                 ).match() }
             )
         }
@@ -918,7 +1034,8 @@ nextflow_process {
                     process.out.normalised_counts,
                     process.out.vst_counts,
                     process.out.model,
-                    process.out.versions
+                    process.out.versions,
+                    process.out.diagnostic_plots_png.collectMany { it[1] }.collect { file(it).name }.sort()
                 ).match() }
             )
         }
@@ -1007,7 +1124,8 @@ nextflow_process {
                     process.out.results,
                     process.out.size_factors,
                     process.out.model,
-                    process.out.versions
+                    process.out.versions,
+                    process.out.diagnostic_plots_png.collectMany { it[1] }.collect { file(it).name }.sort()
                 ).match() }
             )
         }
@@ -1053,6 +1171,99 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.model[0][1]).text.contains("sample_number") }
+            )
+        }
+    }
+
+    test("mouse - contrasts - matrix - no diagnostic plots") {
+
+        config './nextflow.config'
+
+        when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog --diagnostic_plots false'
+            }
+            process {
+                """
+                expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
+
+                ch_contrasts = Channel.fromPath(file(expression_test_data_dir + 'SRP254919.contrasts.csv', checkIfExists: true))
+                    .splitCsv ( header:true, sep:',' )
+                    .map{
+                        tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison)
+                    }
+                ch_matrix = [
+                    [id: 'test'],
+                    file(expression_test_data_dir + 'SRP254919.samplesheet.csv', checkIfExists: true),
+                    file(expression_test_data_dir + 'SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                ]
+                ch_spikes = [[],[]]
+                ch_lengths = [[],[]]
+
+                input[0] = ch_contrasts
+                input[1] = ch_matrix
+                input[2] = ch_spikes
+                input[3] = ch_lengths
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.diagnostic_plots_png.isEmpty() },
+                { assert process.out.diagnostic_plots_pdf.isEmpty() },
+                { assert snapshot(
+                    process.out.results,
+                    process.out.model,
+                    process.out.versions,
+                    file(process.out.dispersion_plot_png[0][1]).name
+                ).match() }
+            )
+        }
+    }
+
+    test("mouse - contrasts - matrix - no independent filtering") {
+
+        config './nextflow.config'
+
+        when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog --independent_filtering false'
+            }
+            process {
+                """
+                expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
+
+                ch_contrasts = Channel.fromPath(file(expression_test_data_dir + 'SRP254919.contrasts.csv', checkIfExists: true))
+                    .splitCsv ( header:true, sep:',' )
+                    .map{
+                        tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison)
+                    }
+                ch_matrix = [
+                    [id: 'test'],
+                    file(expression_test_data_dir + 'SRP254919.samplesheet.csv', checkIfExists: true),
+                    file(expression_test_data_dir + 'SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                ]
+                ch_spikes = [[],[]]
+                ch_lengths = [[],[]]
+
+                input[0] = ch_contrasts
+                input[1] = ch_matrix
+                input[2] = ch_spikes
+                input[3] = ch_lengths
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    process.out.results,
+                    process.out.model,
+                    process.out.versions,
+                    process.out.diagnostic_plots_png[0][1].collect { file(it).name }.sort(),
+                    process.out.diagnostic_plots_pdf[0][1].collect { file(it).name }.sort()
+                ).match() }
             )
         }
     }

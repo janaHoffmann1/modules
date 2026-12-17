@@ -20,6 +20,8 @@ process DESEQ2_DIFFERENTIAL {
     tuple val(meta), path("*.deseq2.results.tsv")              , optional: true, emit: results
     tuple val(meta), path("*.deseq2.dispersion.png")           , optional: true, emit: dispersion_plot_png
     tuple val(meta), path("*.deseq2.dispersion.pdf")           , optional: true, emit: dispersion_plot_pdf
+    tuple val(meta), path("*.deseq2.diagnostics.*.png")        , optional: true, emit: diagnostic_plots_png
+    tuple val(meta), path("*.deseq2.diagnostics.*.pdf")        , optional: true, emit: diagnostic_plots_pdf
     tuple val(meta), path("*.dds.rld.rds")                     , optional: true, emit: rdata
     tuple val(meta), path("*.deseq2.sizefactors.tsv")          , emit: size_factors
     tuple val(meta), path("*.normalised_counts.tsv")           , optional: true, emit: normalised_counts
@@ -40,6 +42,18 @@ process DESEQ2_DIFFERENTIAL {
     touch ${meta.id}.deseq2.results.tsv
     touch ${meta.id}.deseq2.dispersion.png
     touch ${meta.id}.deseq2.dispersion.pdf
+    touch ${meta.id}.deseq2.diagnostics.cooks_distances.png
+    touch ${meta.id}.deseq2.diagnostics.cooks_distances.pdf
+    touch ${meta.id}.deseq2.diagnostics.ma_plot.png
+    touch ${meta.id}.deseq2.diagnostics.ma_plot.pdf
+    touch ${meta.id}.deseq2.diagnostics.pvalue_histogram.png
+    touch ${meta.id}.deseq2.diagnostics.pvalue_histogram.pdf
+    touch ${meta.id}.deseq2.diagnostics.rejections.png
+    touch ${meta.id}.deseq2.diagnostics.rejections.pdf
+    touch ${meta.id}.deseq2.diagnostics.mean_sd_log2.png
+    touch ${meta.id}.deseq2.diagnostics.mean_sd_log2.pdf
+    touch ${meta.id}.deseq2.diagnostics.mean_sd_rlog.png
+    touch ${meta.id}.deseq2.diagnostics.mean_sd_rlog.pdf
     touch ${meta.id}.dds.rld.rds
     touch ${meta.id}.deseq2.sizefactors.tsv
     touch ${meta.id}.normalised_counts.tsv

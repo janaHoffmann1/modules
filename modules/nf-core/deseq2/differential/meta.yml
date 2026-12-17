@@ -125,6 +125,33 @@ output:
           pattern: "*.deseq2.dispersion.pdf"
           ontologies:
             - edam: "http://edamontology.org/format_3508" # PDF
+  diagnostic_plots_png:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing contrast information, same as input meta
+      - "*.deseq2.diagnostics.*.png":
+          type: file
+          description: |
+            Optional, DESeq2 diagnostic plots in PNG format (Cook's distances, MA
+            plot, p-value histogram, rejections, mean-SD plots). Not produced with
+            `--diagnostic_plots false`.
+          pattern: "*.deseq2.diagnostics.*.png"
+          ontologies:
+            - edam: "http://edamontology.org/format_3603" # PNG
+  diagnostic_plots_pdf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing contrast information, same as input meta
+      - "*.deseq2.diagnostics.*.pdf":
+          type: file
+          description: |
+            Optional, DESeq2 diagnostic plots in PDF format. Not produced with
+            `--diagnostic_plots false`.
+          pattern: "*.deseq2.diagnostics.*.pdf"
+          ontologies:
+            - edam: "http://edamontology.org/format_3508" # PDF
   rdata:
     - - meta:
           type: map
